@@ -1,0 +1,24 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.omuraisu.puffishssimplelevels.mixin",
+  "refmap": "${mod_id}.refmap.json",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "MixinSkillsModReset",
+    "MixinCategoryDataCanUnlock",
+    "MixinPlayerDataCategoryOwner",
+    "MixinCategoryDataSpentPoints",
+    "server.MixinCategoryDataConnectionGate"
+  ],
+  "client": [
+    "client.MixinClientCategoryDataPoints",
+    "client.MixinSkillsScreenHover",
+    "client.MixinScreenTooltip"
+  ],
+  "server": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
+  
