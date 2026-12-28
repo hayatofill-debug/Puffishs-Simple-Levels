@@ -17,7 +17,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
@@ -49,8 +49,13 @@ public final class NeoForgeRefundHooks {
     }
 
     @SubscribeEvent
-    public void onAddReloadListener(AddReloadListenerEvent event) {
+    public void onAddReloadListener(AddServerReloadListenersEvent event) {
+        ResourceLocation listenerId = ResourceLocation.fromNamespaceAndPath(
+                Constants.MOD_ID,
+                "refund_hooks_reload"
+        );
         event.addListener(
+                listenerId,
                 (ResourceManagerReloadListener) RefundHooks::onDatapackReload
         );
     }
