@@ -3,11 +3,11 @@
 Adds the concept of levels to Puffish's Skills.
 
 ## Branches & Versions
-- `main`: Latest version (currently Minecraft 1.21.3)
+- `main`: Latest version (currently Minecraft 1.21.5)
 - `mc/1.21.3` / tag `v0.1.0-mc1.21.3`: Minecraft 1.21.3 baseline
 
 ## Requirements
-- Minecraft 1.21.3
+- Minecraft 1.21.3,1.21.4
 - Fabric or NeoForge
 - Puffish's Skills Mod
 
