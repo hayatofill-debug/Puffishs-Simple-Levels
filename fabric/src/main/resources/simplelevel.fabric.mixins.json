@@ -9,7 +9,8 @@
     "MixinCategoryDataCanUnlock",
     "MixinPlayerDataCategoryOwner",
     "MixinCategoryDataSpentPoints",
-    "server.MixinCategoryDataConnectionGate"
+    "server.MixinCategoryDataConnectionGate",
+    "MixinSkillsModPointsSync"
   ],
   "client": [
     "client.MixinClientCategoryDataPoints",
