@@ -16,13 +16,13 @@ public final class RefundHooks {
 
     public static void onPlayerJoin(ServerPlayer player) {
         Objects.requireNonNull(player, "player");
-        MinecraftServer server = player.server;
+        MinecraftServer server = player.getServer();
         RefundStatePersistence.loadPlayer(server, player.getUUID());
     }
 
     public static void onPlayerDisconnect(ServerPlayer player) {
         Objects.requireNonNull(player, "player");
-        MinecraftServer server = player.server;
+        MinecraftServer server = player.getServer();
         RefundStatePersistence.savePlayer(server, player.getUUID());
         CustomLevelStateStore.clearPlayer(player.getUUID());
     }
