@@ -102,14 +102,16 @@ public abstract class MixinSkillsScreenHover {
             }
 
             String logKey = categoryId + "#" + skillId;
-            if (!logKey.equals(sl$lastLoggedKey)) {
+            if (skillId != null && !logKey.equals(sl$lastLoggedKey)) {
                 sl$lastLoggedKey = logKey;
                 Constants.LOG.debug(
                         "[SL] hover changed cat={} skill={} def={}",
                         categoryId,
                         skillId,
-                        hoveredSkill != null ? hoveredSkill.definitionId() : null
+                        hoveredSkill.definitionId()
                 );
+            } else if (skillId == null) {
+                sl$lastLoggedKey = null;
             }
         } finally {
             SkillTooltipHelper.clearContext();

@@ -26,6 +26,7 @@ import net.puffish.skillsmod.SkillsMod;
 import net.puffish.skillsmod.config.CategoryConfig;
 import net.puffish.skillsmod.server.data.CategoryData;
 import net.puffish.skillsmod.server.data.PlayerData;
+import org.jetbrains.annotations.NotNull;
 
 public final class FabricRefundHooks {
 
@@ -51,7 +52,7 @@ public final class FabricRefundHooks {
                     }
 
                     @Override
-                    public CompletableFuture<Void> reload(
+                    public @NotNull CompletableFuture<Void> reload(
                             PreparationBarrier barrier,
                             ResourceManager manager,
                             Executor backgroundExecutor,
@@ -67,10 +68,18 @@ public final class FabricRefundHooks {
 
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             ensureSkillUnlockListenerRegistered();
+
             ServerPlayer player = handler.player;
+
+            Constants.LOG.info(
+                    "[SL] Player identity: name={}, uuid={}",
+                    player.getGameProfile().getName(),
+                    player.getUUID()
+            );
+
             bindPlayerOwner(player);
             RefundHooks.onPlayerJoin(player);
-            syncAllKnownCategoriesOnLogin(player);
+            syncAllKnownCategories(player);
         });
 
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
@@ -104,10 +113,23 @@ public final class FabricRefundHooks {
         });
     }
 
-    private static void syncAllKnownCategoriesOnLogin(ServerPlayer player) {
+    /** ポイント追加・設定・リセット後に外部（Mixin等）から呼ぶ同期エントリポイント */
+    public static void syncCategoryAfterPointsChange(ServerPlayer player, String categoryId) {
+        if (player == null || categoryId == null) {
+            return;
+        }
+        bindPlayerOwner(player);
+        syncCategoryFromServer(player, categoryId);
+    }
+
+    public static void syncAllKnownCategories(ServerPlayer player) {
+        if (player == null) {
+            return;
+        }
         try {
             Object instance = resolveSkillsModInstance();
             if (instance == null) {
+                Constants.LOG.warn("[SL] SkillsMod instance is null during category sync for {}", player.getUUID());
                 return;
             }
             Method getPlayerData = findGetPlayerDataMethod(instance.getClass());
@@ -115,6 +137,8 @@ public final class FabricRefundHooks {
             if (!(rawData instanceof PlayerData playerData)) {
                 return;
             }
+            PlayerDataOwnerRegistry.bind(playerData, player.getUUID());
+
             Field categoriesField = PlayerData.class.getDeclaredField("categories");
             categoriesField.setAccessible(true);
             Object raw = categoriesField.get(playerData);
@@ -127,7 +151,7 @@ public final class FabricRefundHooks {
                 }
             }
         } catch (ReflectiveOperationException | RuntimeException e) {
-            Constants.LOG.debug("Failed initial category sync for {}", player.getUUID(), e);
+            Constants.LOG.warn("Failed initial category sync for {}", player.getUUID(), e);
         }
     }
 
@@ -182,6 +206,7 @@ public final class FabricRefundHooks {
         try {
             Object instance = resolveSkillsModInstance();
             if (instance == null) {
+                Constants.LOG.warn("[SL] SkillsMod instance is null for player={} cat={}", player.getUUID(), categoryId);
                 return new CategoryPointsSnapshot(0, fallbackSpent, 0);
             }
             Method getPlayerData = findGetPlayerDataMethod(instance.getClass());
@@ -212,7 +237,7 @@ public final class FabricRefundHooks {
 
             return new CategoryPointsSnapshot(totalPoints, spentPoints, pointsLeft);
         } catch (ReflectiveOperationException | RuntimeException e) {
-            Constants.LOG.debug(
+            Constants.LOG.warn(
                     "Failed to resolve category points for player={} cat={}",
                     player.getUUID(),
                     categoryId,
@@ -245,7 +270,7 @@ public final class FabricRefundHooks {
                 }
             }
         } catch (ReflectiveOperationException e) {
-            Constants.LOG.debug("Failed to read PlayerData#categories", e);
+            Constants.LOG.warn("Failed to read PlayerData#categories", e);
         }
         return null;
     }
@@ -301,7 +326,7 @@ public final class FabricRefundHooks {
                 PlayerDataOwnerRegistry.bind(playerData, player.getUUID());
             }
         } catch (ReflectiveOperationException e) {
-            Constants.LOG.debug("Failed to bind PlayerData owner for {}", player.getUUID(), e);
+            Constants.LOG.warn("Failed to bind PlayerData owner for {}", player.getUUID(), e);
         }
     }
 
