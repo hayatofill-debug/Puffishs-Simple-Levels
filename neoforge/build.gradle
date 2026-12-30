@@ -36,5 +36,5 @@ neoForge {
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 dependencies {
-    implementation "curse.maven:puffish-skills-835091:8547659"
+    implementation "curse.maven:puffish-skills-835091:8547666"
 }
