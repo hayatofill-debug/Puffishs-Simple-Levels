@@ -7,7 +7,7 @@ import java.util.Map;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public record SyncCategoryLevelPayload(
         String categoryId,
@@ -18,7 +18,7 @@ public record SyncCategoryLevelPayload(
 ) implements CustomPacketPayload {
 
     public static final Type<SyncCategoryLevelPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "sync_category_levels"));
+            new Type<>(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "sync_category_levels"));
 
     public static final StreamCodec<FriendlyByteBuf, SyncCategoryLevelPayload> STREAM_CODEC =
             StreamCodec.of(SyncCategoryLevelPayload::write, SyncCategoryLevelPayload::read);

@@ -2,14 +2,13 @@ package com.omuraisu.puffishssimplelevels.network;
 
 import com.omuraisu.puffishssimplelevels.Constants;
 import com.omuraisu.puffishssimplelevels.client.ClientLevelSyncCache;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
-import org.jetbrains.annotations.NotNull;
-
-import java.util.LinkedHashMap;
-import java.util.Map;
+import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.NonNull;
 
 public record SyncCategoryLevelPayload(
         String categoryId,
@@ -20,7 +19,7 @@ public record SyncCategoryLevelPayload(
 ) implements CustomPacketPayload {
 
     public static final Type<SyncCategoryLevelPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "sync_category_levels"));
+            new Type<>(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "sync_category_levels"));
 
     public static final StreamCodec<FriendlyByteBuf, SyncCategoryLevelPayload> STREAM_CODEC =
             StreamCodec.of(SyncCategoryLevelPayload::write, SyncCategoryLevelPayload::read);
@@ -58,7 +57,7 @@ public record SyncCategoryLevelPayload(
     }
 
     @Override
-    public @NotNull Type<? extends CustomPacketPayload> type() {
+    public @NonNull Type<? extends CustomPacketPayload> type() {
         return TYPE;
     }
 }

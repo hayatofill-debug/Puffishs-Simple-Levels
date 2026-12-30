@@ -7,7 +7,7 @@ import java.lang.reflect.Method;
 import java.util.Map;
 import java.util.Optional;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.puffish.skillsmod.config.CategoryConfig;
 import net.puffish.skillsmod.server.data.CategoryData;
@@ -15,8 +15,8 @@ import net.puffish.skillsmod.server.data.PlayerData;
 
 public class FabricPlatformHelper implements IPlatformHelper {
 
-    private static final ResourceLocation REFUND_SOURCE =
-            ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "refund");
+    private static final Identifier REFUND_SOURCE =
+            Identifier.fromNamespaceAndPath(Constants.MOD_ID, "refund");
 
     @Override
     public String getPlatformName() {
@@ -44,7 +44,7 @@ public class FabricPlatformHelper implements IPlatformHelper {
             return;
         }
 
-        ResourceLocation categoryLoc = ResourceLocation.tryParse(categoryId);
+        Identifier categoryLoc = Identifier.tryParse(categoryId);
         if (categoryLoc == null) {
             Constants.LOG.warn("Invalid categoryId for refund delta: {}", categoryId);
             return;
@@ -97,7 +97,7 @@ public class FabricPlatformHelper implements IPlatformHelper {
             return;
         }
 
-        ResourceLocation categoryLoc = ResourceLocation.tryParse(categoryId);
+        Identifier categoryLoc = Identifier.tryParse(categoryId);
         if (categoryLoc == null) {
             Constants.LOG.warn("Invalid categoryId for sync: {}", categoryId);
             return;
@@ -215,9 +215,9 @@ public class FabricPlatformHelper implements IPlatformHelper {
         return null;
     }
 
-    private static Optional<CategoryConfig> resolveCategory(Object skillsMod, ResourceLocation categoryLoc)
+    private static Optional<CategoryConfig> resolveCategory(Object skillsMod, Identifier categoryLoc)
             throws ReflectiveOperationException {
-        Method m = findMethod(skillsMod.getClass(), "getCategory", ResourceLocation.class);
+        Method m = findMethod(skillsMod.getClass(), "getCategory", Identifier.class);
         Object res = m.invoke(skillsMod, categoryLoc);
         if (res instanceof Optional<?> opt && opt.isPresent() && opt.get() instanceof CategoryConfig cfg) {
             return Optional.of(cfg);

@@ -10,7 +10,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.puffish.skillsmod.config.CategoryConfig;
 import net.puffish.skillsmod.server.data.CategoryData;
@@ -133,13 +133,13 @@ public abstract class MixinSkillsModReset {
     }
 
     @Inject(
-            method = "eraseCategory(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/resources/ResourceLocation;)V",
+            method = "eraseCategory(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/resources/Identifier;)V",
             at = @At("TAIL"),
             require = 0
     )
     private void sl$afterEraseCategory(
             ServerPlayer player,
-            ResourceLocation categoryId,
+            Identifier categoryId,
             CallbackInfo ci
     ) {
         if (player == null || categoryId == null || !Services.PLATFORM.isSkillModLoaded()) {

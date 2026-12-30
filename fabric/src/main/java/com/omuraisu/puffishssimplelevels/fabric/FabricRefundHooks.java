@@ -18,7 +18,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.resource.IdentifiableResourceReloadListener;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
@@ -27,14 +27,14 @@ import net.puffish.skillsmod.SkillsMod;
 import net.puffish.skillsmod.config.CategoryConfig;
 import net.puffish.skillsmod.server.data.CategoryData;
 import net.puffish.skillsmod.server.data.PlayerData;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 public final class FabricRefundHooks {
 
     private static final AtomicBoolean SKILL_UNLOCK_REGISTERED = new AtomicBoolean(false);
     private static final AtomicBoolean EVENTS_REGISTERED = new AtomicBoolean(false);
-    private static final ResourceLocation RELOAD_LISTENER_ID =
-            ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "refund_datapack_reload");
+    private static final Identifier RELOAD_LISTENER_ID =
+            Identifier.fromNamespaceAndPath(Constants.MOD_ID, "refund_datapack_reload");
 
     public void registerSkillUnlockListener() {
         ensureSkillUnlockListenerRegistered();
@@ -49,19 +49,19 @@ public final class FabricRefundHooks {
         ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(
                 new IdentifiableResourceReloadListener() {
                     @Override
-                    public ResourceLocation getFabricId() {
+                    public @NonNull Identifier getFabricId() {
                         return RELOAD_LISTENER_ID;
                     }
 
                     @Override
-                    public @NotNull CompletableFuture<Void> reload(
-                            PreparableReloadListener.SharedState currentState,
-                            Executor backgroundExecutor,
-                            PreparableReloadListener.PreparationBarrier barrier,
-                            Executor gameExecutor
+                    public @NonNull CompletableFuture<Void> reload(
+                            PreparableReloadListener.@NonNull SharedState currentState,
+                            @NonNull Executor backgroundExecutor,
+                            PreparableReloadListener.@NonNull PreparationBarrier barrier,
+                            @NonNull Executor gameExecutor
                     ) {
                         ResourceManager manager = currentState.resourceManager();
-                        return barrier.wait(null).thenRunAsync(
+                        return barrier.<Void>wait(null).thenRunAsync(
                                 () -> RefundHooks.onDatapackReload(manager),
                                 gameExecutor
                         );
@@ -251,7 +251,7 @@ public final class FabricRefundHooks {
     }
 
     private static CategoryData resolveCategoryDataFromMap(PlayerData playerData, String categoryId) {
-        ResourceLocation targetId = ResourceLocation.tryParse(categoryId);
+        Identifier targetId = Identifier.tryParse(categoryId);
         try {
             Field categoriesField = PlayerData.class.getDeclaredField("categories");
             categoriesField.setAccessible(true);
@@ -279,18 +279,18 @@ public final class FabricRefundHooks {
     }
 
     private static CategoryConfig resolveCategoryConfig(Object skillsModInstance, String categoryId) {
-        ResourceLocation targetId = ResourceLocation.tryParse(categoryId);
+        Identifier targetId = Identifier.tryParse(categoryId);
         if (targetId == null) {
             return null;
         }
         for (String methodName : new String[]{"getCategoryConfig", "getCategory", "categoryConfig"}) {
-            for (Class<?>[] params : new Class<?>[][]{
-                    new Class<?>[]{ResourceLocation.class},
-                    new Class<?>[]{String.class}
+            for (Class<?>[] params : new Class<?>[][] {
+                    new Class<?>[] {Identifier.class},
+                    new Class<?>[] {String.class}
             }) {
                 try {
                     Method m = findMethod(skillsModInstance.getClass(), methodName, params);
-                    Object arg = params[0] == ResourceLocation.class ? targetId : categoryId;
+                    Object arg = params[0] == Identifier.class ? targetId : categoryId;
                     Object result = m.invoke(skillsModInstance, arg);
                     if (result instanceof CategoryConfig cfg) {
                         return cfg;
