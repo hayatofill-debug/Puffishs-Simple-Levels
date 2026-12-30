@@ -134,7 +134,8 @@ public class FabricPlatformHelper implements IPlatformHelper {
             );
 
             // resetSkills の TAIL 時点での本体側パケット競合を避けるため 1tick 後に送信
-            var server = serverPlayer.getServer();
+            @SuppressWarnings("resource")
+            var server = serverPlayer.level().getServer();
             if (server != null) {
                 server.execute(() -> SimpleLevelNetwork.sendCategorySync(
                         serverPlayer,

@@ -21,6 +21,7 @@ import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.puffish.skillsmod.SkillsMod;
 import net.puffish.skillsmod.config.CategoryConfig;
@@ -39,6 +40,7 @@ public final class FabricRefundHooks {
         ensureSkillUnlockListenerRegistered();
     }
 
+    @SuppressWarnings("deprecation")
     public void registerEvents() {
         if (!EVENTS_REGISTERED.compareAndSet(false, true)) {
             return;
@@ -53,11 +55,12 @@ public final class FabricRefundHooks {
 
                     @Override
                     public @NotNull CompletableFuture<Void> reload(
-                            PreparationBarrier barrier,
-                            ResourceManager manager,
+                            PreparableReloadListener.SharedState currentState,
                             Executor backgroundExecutor,
+                            PreparableReloadListener.PreparationBarrier barrier,
                             Executor gameExecutor
                     ) {
+                        ResourceManager manager = currentState.resourceManager();
                         return barrier.wait(null).thenRunAsync(
                                 () -> RefundHooks.onDatapackReload(manager),
                                 gameExecutor
@@ -73,7 +76,7 @@ public final class FabricRefundHooks {
 
             Constants.LOG.info(
                     "[SL] Player identity: name={}, uuid={}",
-                    player.getGameProfile().getName(),
+                    player.getGameProfile().name(),
                     player.getUUID()
             );
 
