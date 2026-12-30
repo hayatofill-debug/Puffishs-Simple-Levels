@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 
@@ -117,7 +117,7 @@ public final class SkillMetadataRegistry {
         Map<String, JsonObject> definitionsByCategory = new ConcurrentHashMap<>();
         Map<String, Map<String, String>> nodeMapsByCategory = new ConcurrentHashMap<>();
 
-        Map<ResourceLocation, Resource> resources = resourceManager.listResources(
+        Map<Identifier, Resource> resources = resourceManager.listResources(
                 "puffish_skills/categories",
                 loc -> {
                     String path = loc.getPath();
@@ -126,8 +126,8 @@ public final class SkillMetadataRegistry {
                 }
         );
 
-        for (Map.Entry<ResourceLocation, Resource> entry : resources.entrySet()) {
-            ResourceLocation loc = entry.getKey();
+        for (Map.Entry<Identifier, Resource> entry : resources.entrySet()) {
+            Identifier loc = entry.getKey();
             String path = loc.getPath();
 
             if (path.endsWith(DEFINITIONS_SUFFIX)) {
@@ -228,7 +228,7 @@ public final class SkillMetadataRegistry {
         return getSkill(categoryId, entryId).refundMode().toLevelMode();
     }
 
-    private static String extractCategoryId(ResourceLocation loc, String suffix) {
+    private static String extractCategoryId(Identifier loc, String suffix) {
         String path = loc.getPath();
         String categoryName = path.substring(
                 CATEGORIES_PREFIX.length(),
@@ -240,7 +240,7 @@ public final class SkillMetadataRegistry {
         return loc.getNamespace() + ":" + categoryName;
     }
 
-    private static JsonObject readJsonObject(Resource resource, ResourceLocation loc) {
+    private static JsonObject readJsonObject(Resource resource, Identifier loc) {
         try (Reader reader = new InputStreamReader(resource.open(), StandardCharsets.UTF_8)) {
             JsonElement rootEl = JsonParser.parseReader(reader);
             return (rootEl != null && rootEl.isJsonObject()) ? rootEl.getAsJsonObject() : null;

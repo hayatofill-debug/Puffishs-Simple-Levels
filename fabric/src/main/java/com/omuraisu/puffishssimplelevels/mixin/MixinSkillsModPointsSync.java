@@ -1,7 +1,7 @@
 package com.omuraisu.puffishssimplelevels.mixin;
 
 import com.omuraisu.puffishssimplelevels.fabric.FabricRefundHooks;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.puffish.skillsmod.config.CategoryConfig;
 import net.puffish.skillsmod.server.data.CategoryData;
@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class MixinSkillsModPointsSync {
 
     @Inject(
-            method = "setPoints(Lnet/minecraft/server/level/ServerPlayer;Lnet/puffish/skillsmod/config/CategoryConfig;Lnet/puffish/skillsmod/server/data/CategoryData;Lnet/minecraft/resources/ResourceLocation;IZ)V",
+            method = "setPoints(Lnet/minecraft/server/level/ServerPlayer;Lnet/puffish/skillsmod/config/CategoryConfig;Lnet/puffish/skillsmod/server/data/CategoryData;Lnet/minecraft/resources/Identifier;IZ)V",
             at = @At("TAIL"),
             require = 0
     )
@@ -22,7 +22,7 @@ public abstract class MixinSkillsModPointsSync {
             ServerPlayer player,
             CategoryConfig category,
             CategoryData categoryData,
-            ResourceLocation source,
+            Identifier source,
             int count,
             boolean isSilent,
             CallbackInfo ci

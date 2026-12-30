@@ -6,7 +6,11 @@ import com.omuraisu.puffishssimplelevels.level.ResetRefundCoordinator;
 import com.omuraisu.puffishssimplelevels.level.ResetRefundCoordinator.RefundPlan;
 import com.omuraisu.puffishssimplelevels.level.SkillRewardApplier;
 import com.omuraisu.puffishssimplelevels.platform.Services;
-import net.minecraft.resources.ResourceLocation;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.puffish.skillsmod.config.CategoryConfig;
 import net.puffish.skillsmod.server.data.CategoryData;
@@ -15,11 +19,6 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
 
 @Mixin(targets = "net.puffish.skillsmod.SkillsMod")
 public abstract class MixinSkillsModReset {
@@ -134,13 +133,13 @@ public abstract class MixinSkillsModReset {
     }
 
     @Inject(
-            method = "eraseCategory(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/resources/ResourceLocation;)V",
+            method = "eraseCategory(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/resources/Identifier;)V",
             at = @At("TAIL"),
             require = 0
     )
     private void sl$afterEraseCategory(
             ServerPlayer player,
-            ResourceLocation categoryId,
+            Identifier categoryId,
             CallbackInfo ci
     ) {
         if (player == null || categoryId == null || !Services.PLATFORM.isSkillModLoaded()) {

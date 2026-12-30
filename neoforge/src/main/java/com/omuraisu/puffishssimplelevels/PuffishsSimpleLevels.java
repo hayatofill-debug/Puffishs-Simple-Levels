@@ -22,7 +22,7 @@ public class PuffishsSimpleLevels {
         refundHooks.registerSkillUnlockListener();
         NeoForge.EVENT_BUS.register(refundHooks);
 
-        if (FMLEnvironment.dist == Dist.CLIENT) {
+        if (FMLEnvironment.getDist() == Dist.CLIENT) {
             Constants.LOG.info("[SL] register client hooks");
         }
     }

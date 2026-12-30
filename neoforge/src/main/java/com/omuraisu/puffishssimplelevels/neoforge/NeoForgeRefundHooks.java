@@ -12,7 +12,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
@@ -50,7 +50,7 @@ public final class NeoForgeRefundHooks {
 
     @SubscribeEvent
     public void onAddReloadListener(AddServerReloadListenersEvent event) {
-        ResourceLocation listenerId = ResourceLocation.fromNamespaceAndPath(
+        Identifier listenerId = Identifier.fromNamespaceAndPath(
                 Constants.MOD_ID,
                 "refund_hooks_reload"
         );
@@ -212,7 +212,7 @@ public final class NeoForgeRefundHooks {
     }
 
     private static CategoryData resolveCategoryDataFromMap(PlayerData playerData, String categoryId) {
-        ResourceLocation targetId = ResourceLocation.tryParse(categoryId);
+        Identifier targetId = Identifier.tryParse(categoryId);
         try {
             Field categoriesField = PlayerData.class.getDeclaredField("categories");
             categoriesField.setAccessible(true);
@@ -240,18 +240,18 @@ public final class NeoForgeRefundHooks {
     }
 
     private static CategoryConfig resolveCategoryConfig(Object skillsModInstance, String categoryId) {
-        ResourceLocation targetId = ResourceLocation.tryParse(categoryId);
+        Identifier targetId = Identifier.tryParse(categoryId);
         if (targetId == null) {
             return null;
         }
         for (String methodName : new String[]{"getCategoryConfig", "getCategory", "categoryConfig"}) {
-            for (Class<?>[] params : new Class<?>[][]{
-                    new Class<?>[]{ResourceLocation.class},
-                    new Class<?>[]{String.class}
+            for (Class<?>[] params : new Class<?>[][] {
+                    new Class<?>[] {Identifier.class},
+                    new Class<?>[] {String.class}
             }) {
                 try {
                     Method m = findMethod(skillsModInstance.getClass(), methodName, params);
-                    Object arg = params[0] == ResourceLocation.class ? targetId : categoryId;
+                    Object arg = params[0] == Identifier.class ? targetId : categoryId;
                     Object result = m.invoke(skillsModInstance, arg);
                     if (result instanceof CategoryConfig cfg) {
                         return cfg;

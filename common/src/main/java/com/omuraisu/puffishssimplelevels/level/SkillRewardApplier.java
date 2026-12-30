@@ -8,7 +8,7 @@ import java.util.Locale;
 import java.util.Map;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -53,7 +53,7 @@ public final class SkillRewardApplier {
 
             applyOrRemove(
                     instance,
-                    ResourceLocation.fromNamespaceAndPath(
+                    Identifier.fromNamespaceAndPath(
                             Constants.MOD_ID,
                             safeCategory + "/" + attrKey + "_add"
                     ),
@@ -63,7 +63,7 @@ public final class SkillRewardApplier {
 
             applyOrRemove(
                     instance,
-                    ResourceLocation.fromNamespaceAndPath(
+                    Identifier.fromNamespaceAndPath(
                             Constants.MOD_ID,
                             safeCategory + "/" + attrKey + "_mul_base"
                     ),
@@ -73,7 +73,7 @@ public final class SkillRewardApplier {
 
             applyOrRemove(
                     instance,
-                    ResourceLocation.fromNamespaceAndPath(
+                    Identifier.fromNamespaceAndPath(
                             Constants.MOD_ID,
                             safeCategory + "/" + safeSkill + "_" + attrKey + "_mul_total"
                     ),
@@ -113,7 +113,7 @@ public final class SkillRewardApplier {
 
     private static void applyOrRemove(
             AttributeInstance instance,
-            ResourceLocation id,
+            Identifier id,
             double amount,
             AttributeModifier.Operation operation
     ) {
@@ -125,7 +125,7 @@ public final class SkillRewardApplier {
     }
 
     private static Holder<Attribute> resolveAttribute(String rawName) {
-        ResourceLocation loc = ResourceLocation.tryParse(rawName);
+        Identifier loc = Identifier.tryParse(rawName);
         if (loc == null) {
             return null;
         }
@@ -154,13 +154,13 @@ public final class SkillRewardApplier {
                 return;
             }
 
-            List<ResourceLocation> toRemove = instance.getModifiers().stream()
+            List<Identifier> toRemove = instance.getModifiers().stream()
                     .map(AttributeModifier::id)
                     .filter(id -> id.getNamespace().equals(ownedNamespace))
                     .filter(id -> !hasCategory || id.getPath().startsWith(categoryPrefix))
                     .toList();
 
-            for (ResourceLocation id : toRemove) {
+            for (Identifier id : toRemove) {
                 instance.removeModifier(id);
             }
         });
