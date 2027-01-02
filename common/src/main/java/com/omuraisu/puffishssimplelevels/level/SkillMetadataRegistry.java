@@ -28,7 +28,8 @@ public final class SkillMetadataRegistry {
 
     public enum SkillType {
         SINGLE,
-        SIMPLE_LEVEL
+        SIMPLE_LEVEL,
+        REPEATABLE
     }
 
     public enum RewardOp {
@@ -307,11 +308,32 @@ public final class SkillMetadataRegistry {
             if (meta != null) {
                 mode = parseRefundMode(meta, categoryId, skillId, defaultMode);
                 long rawMax = parseMaxLevelRaw(meta, categoryId, skillId, defaultMaxLevel);
-                skillType = parseSkillType(meta, rawMax);
-                maxLevel = (skillType == SkillType.SINGLE) ? 1 : clampMaxLevel(rawMax);
+                if (parseRepeatable(meta)) {
+                    // Repeatable は有料・返金なし固定、属性リワード非対応。
+                    skillType = SkillType.REPEATABLE;
+                    maxLevel = Integer.MAX_VALUE;
+                    if (mode == RefundMode.FINITE) {
+                        Constants.LOG.warn(
+                                "Repeatable skill is always non-refundable; refund_mode FINITE is ignored: category={}, skill={}",
+                                categoryId,
+                                skillId
+                        );
+                    }
+                    mode = RefundMode.INFINITY;
+                } else {
+                    skillType = parseSkillType(meta, rawMax);
+                    maxLevel = (skillType == SkillType.SINGLE) ? 1 : clampMaxLevel(rawMax);
+                }
             }
 
             List<RewardEntry> rewards = parseRewards(skillObj);
+            if (skillType == SkillType.REPEATABLE && !rewards.isEmpty()) {
+                Constants.LOG.warn(
+                        "Repeatable skill does not support attribute rewards; they will be removed on relock: category={}, skill={}",
+                        categoryId,
+                        skillId
+                );
+            }
             skills.put(skillId, new SkillMeta(skillType, mode, maxLevel, cost, rewards));
         }
 
@@ -324,6 +346,25 @@ public final class SkillMetadataRegistry {
             return skills;
         }
         return root;
+    }
+
+    private static boolean parseRepeatable(JsonObject meta) {
+        if (!meta.has("repeatable") || meta.get("repeatable").isJsonNull()) {
+            return false;
+        }
+        JsonElement el = meta.get("repeatable");
+        if (!el.isJsonPrimitive()) {
+            return false;
+        }
+        var prim = el.getAsJsonPrimitive();
+        if (prim.isBoolean()) {
+            return prim.getAsBoolean();
+        }
+        if (prim.isString()) {
+            String normalized = prim.getAsString().trim().toLowerCase(Locale.ROOT);
+            return normalized.equals("true") || normalized.equals("repeatable");
+        }
+        return false;
     }
 
     private static SkillType parseSkillType(JsonObject meta, long rawMaxLevel) {

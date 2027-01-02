@@ -1,6 +1,7 @@
 package com.omuraisu.puffishssimplelevels.level;
 
 import com.omuraisu.puffishssimplelevels.Constants;
+import com.omuraisu.puffishssimplelevels.platform.Services;
 import java.util.Objects;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -27,6 +28,7 @@ public final class RefundHooks {
         MinecraftServer server = player.level().getServer();
         RefundStatePersistence.savePlayer(server, player.getUUID());
         CustomLevelStateStore.clearPlayer(player.getUUID());
+        RefundStatePersistence.unloadPlayer(player.getUUID());
     }
 
     public static void onServerSave(MinecraftServer server) {
@@ -67,7 +69,16 @@ public final class RefundHooks {
                 effectiveSpent
         );
 
-        if (meta.skillType() == SkillMetadataRegistry.SkillType.SIMPLE_LEVEL && !meta.rewards().isEmpty()) {
+        // 取得のたびに即保存する。終了時のイベント順序に依存しないようにするため。
+        @SuppressWarnings("resource")
+        MinecraftServer server = player.level().getServer();
+        RefundStatePersistence.savePlayer(server, player.getUUID());
+
+        if (meta.skillType() == SkillMetadataRegistry.SkillType.REPEATABLE) {
+            // 属性リワード非対応。即時コマンド等の1回限りリワードは本体の解放処理で実行される前提。
+            // ノードだけを再ロックして、次回も購入できる状態へ戻す。
+            Services.PLATFORM.scheduleRepeatableRelock(player, categoryId, skillId);
+        } else if (meta.skillType() == SkillMetadataRegistry.SkillType.SIMPLE_LEVEL && !meta.rewards().isEmpty()) {
             SkillRewardApplier.syncRewards(player, categoryId, skillId, nextLevel, meta.rewards());
         }
     }

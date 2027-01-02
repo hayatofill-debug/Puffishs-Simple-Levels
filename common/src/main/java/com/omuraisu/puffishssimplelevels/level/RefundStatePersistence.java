@@ -17,6 +17,8 @@ import java.nio.file.StandardCopyOption;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.UUID;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.storage.LevelResource;
@@ -25,6 +27,7 @@ public final class RefundStatePersistence {
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final String SUB_DIR = "data/puffishssimplelevels/player_states";
+    private static final Set<UUID> ACTIVE_PLAYERS = ConcurrentHashMap.newKeySet();
 
     private RefundStatePersistence() {}
 
@@ -46,6 +49,7 @@ public final class RefundStatePersistence {
         if (server == null || playerId == null) {
             return;
         }
+        ACTIVE_PLAYERS.add(playerId);
         Path file = stateFile(server, playerId);
         if (!Files.isRegularFile(file)) {
             return;
@@ -68,8 +72,15 @@ public final class RefundStatePersistence {
     /**
      * DISCONNECT / ワールド保存 / サーバー停止時に呼び出し、現在の状態を保存する。
      */
+    public static void unloadPlayer(UUID playerId) {
+        if (playerId != null) {
+            ACTIVE_PLAYERS.remove(playerId);
+        }
+    }
+
     public static void savePlayer(MinecraftServer server, UUID playerId) {
-        if (server == null || playerId == null) {
+        if (server == null || playerId == null || !ACTIVE_PLAYERS.contains(playerId)) {
+            // 切断後に空状態で上書き・削除しない。
             return;
         }
         Map<String, Map<String, CustomLevelStateStore.SkillLevelState>> exported =
@@ -86,7 +97,7 @@ public final class RefundStatePersistence {
             }
 
             JsonObject root = new JsonObject();
-            root.addProperty("version", 2);
+            root.addProperty("version", 3);
             root.add("categories", serializeCategories(exported));
 
             Path tmp = dir.resolve(playerId + ".json.tmp");
@@ -126,6 +137,7 @@ public final class RefundStatePersistence {
                 }
                 JsonObject entryObj = new JsonObject();
                 entryObj.addProperty("mode", state.mode().name());
+                entryObj.addProperty("type", state.repeatable() ? "repeatable" : "level");
                 entryObj.addProperty("level", state.level());
                 entryObj.addProperty("spentPoints", state.spentPoints());
                 entriesObj.add(item.getKey(), entryObj);
@@ -160,7 +172,10 @@ public final class RefundStatePersistence {
                 int level = entryObj.has("level") && entryObj.get("level").isJsonPrimitive()
                         ? Math.max(0, entryObj.get("level").getAsInt())
                         : (spent > 0 ? 1 : 0);
-                entries.put(item.getKey(), new CustomLevelStateStore.SkillLevelState(mode, level, spent));
+                boolean repeatable = entryObj.has("type")
+                        && entryObj.get("type").isJsonPrimitive()
+                        && "repeatable".equalsIgnoreCase(entryObj.get("type").getAsString());
+                entries.put(item.getKey(), new CustomLevelStateStore.SkillLevelState(mode, level, spent, repeatable));
             }
             if (!entries.isEmpty()) {
                 result.put(cat.getKey(), entries);

@@ -22,18 +22,28 @@ public final class SkillPurchaseTracker {
         RefundCalculator.LevelMode mode = meta.refundMode().toLevelMode();
 
         int spentPoints = resolveSpentPoints(meta.cost(), fallbackSpentPoints, mode);
-        int effectiveMaxLevel = (meta.skillType() == SkillMetadataRegistry.SkillType.SINGLE)
-                ? 1
-                : meta.maxLevel();
 
-        int nextLevel = CustomLevelStateStore.incrementLevel(
-                playerId,
-                categoryId,
-                entryId,
-                mode,
-                effectiveMaxLevel,
-                spentPoints
-        );
+        int nextLevel;
+        if (meta.skillType() == SkillMetadataRegistry.SkillType.REPEATABLE) {
+            nextLevel = CustomLevelStateStore.incrementRepeatable(
+                    playerId,
+                    categoryId,
+                    entryId,
+                    spentPoints
+            );
+        } else {
+            int effectiveMaxLevel = (meta.skillType() == SkillMetadataRegistry.SkillType.SINGLE)
+                    ? 1
+                    : meta.maxLevel();
+            nextLevel = CustomLevelStateStore.incrementLevel(
+                    playerId,
+                    categoryId,
+                    entryId,
+                    mode,
+                    effectiveMaxLevel,
+                    spentPoints
+            );
+        }
 
         Constants.LOG.debug(
                 "Recorded skill acquisition: player={}, category={}, skill={}, mode={}, level={}, spentPoints={}",
@@ -64,9 +74,7 @@ public final class SkillPurchaseTracker {
             int fallbackSpentPoints,
             RefundCalculator.LevelMode mode
     ) {
-        if (mode == RefundCalculator.LevelMode.INFINITY) {
-            return 0;
-        }
+        // 返金なし（INFINITY）でも消費は記録する。返らないのはリセット時のみ。
         if (fallbackSpentPoints > 0) {
             return fallbackSpentPoints;
         }

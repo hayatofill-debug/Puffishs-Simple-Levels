@@ -62,11 +62,17 @@ public final class SimpleLevelNetwork {
                 String nodeId = nodeEntry.getKey();
                 String defId = nodeEntry.getValue();
                 SkillMetadataRegistry.SkillMeta meta = categoryMeta.skills().get(defId);
-                if (meta != null && meta.skillType() == SkillMetadataRegistry.SkillType.SIMPLE_LEVEL) {
+                if (meta != null && (meta.skillType() == SkillMetadataRegistry.SkillType.SIMPLE_LEVEL
+                            || meta.skillType() == SkillMetadataRegistry.SkillType.REPEATABLE)) {
                     int maxLevel = (maxLevelsBySkill != null && maxLevelsBySkill.containsKey(nodeId))
                             ? maxLevelsBySkill.get(nodeId)
                             : meta.maxLevel();
-                    entries.put(nodeId, new ClientLevelSyncCache.SkillSyncEntry(0, maxLevel, 0));
+                    entries.put(nodeId, new ClientLevelSyncCache.SkillSyncEntry(
+                            0,
+                            maxLevel,
+                            0,
+                            meta.skillType() == SkillMetadataRegistry.SkillType.REPEATABLE
+                    ));
                 }
             }
             LOGGER.info(
@@ -89,7 +95,8 @@ public final class SimpleLevelNetwork {
             entries.put(skillId, new ClientLevelSyncCache.SkillSyncEntry(
                     st.level(),
                     maxLevel,
-                    st.spentPoints()
+                    st.spentPoints(),
+                    st.repeatable()
             ));
         }
 

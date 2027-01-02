@@ -39,4 +39,7 @@ public interface IPlatformHelper {
     void applyResetRefundDelta(Object player, String categoryId, int delta);
 
     void syncCategoryFromServer(Object player, String categoryId);
+
+    default void scheduleRepeatableRelock(Object player, String categoryId, String skillId) {
+    }
 }

@@ -83,18 +83,20 @@ public final class SkillTooltipHelper {
             return originalTooltip;
         }
 
-        boolean infinite = entry.maxLevel() <= 0;
-        if (!infinite && entry.maxLevel() <= 1) {
+        boolean infinite = entry.maxLevel() <= 0 || entry.maxLevel() == Integer.MAX_VALUE;
+        if (!entry.repeatable() && !infinite && entry.maxLevel() <= 1) {
             return originalTooltip;
         }
 
         List<FormattedCharSequence> copy = new ArrayList<>(originalTooltip);
-        Component levelLine = LevelDisplayFormatter.formatTooltipLevel(
-                entry.level(),
-                entry.maxLevel(),
-                false,
-                infinite
-        );
+        Component levelLine = entry.repeatable()
+                ? LevelDisplayFormatter.formatTooltipUses(entry.level())
+                : LevelDisplayFormatter.formatTooltipLevel(
+                        entry.level(),
+                        entry.maxLevel(),
+                        false,
+                        infinite
+                );
         copy.add(Math.min(1, copy.size()), levelLine.getVisualOrderText());
 
         if (Minecraft.getInstance().options.advancedItemTooltips && entry.level() >= 1_000) {

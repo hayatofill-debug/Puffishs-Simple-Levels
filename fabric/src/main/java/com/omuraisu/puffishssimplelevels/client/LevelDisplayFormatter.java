@@ -13,6 +13,15 @@ public final class LevelDisplayFormatter {
     /**
      * ホバー時ツールチップ（スキル名の下）用の表示を生成する。
      */
+    public static MutableComponent formatTooltipUses(int draws) {
+        int safeDraws = Math.max(0, draws);
+        return Component.literal("Uses ")
+                .withStyle(ChatFormatting.GRAY)
+                .append(Component.literal(formatNumberJoke(safeDraws)).withStyle(colorForX(safeDraws)))
+                .append(Component.literal("/").withStyle(ChatFormatting.DARK_GRAY))
+                .append(Component.literal("∞").withStyle(ChatFormatting.LIGHT_PURPLE));
+    }
+
     public static MutableComponent formatTooltipLevel(
             int level,
             int maxLevel,

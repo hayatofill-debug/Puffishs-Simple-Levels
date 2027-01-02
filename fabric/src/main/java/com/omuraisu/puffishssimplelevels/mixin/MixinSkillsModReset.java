@@ -126,7 +126,7 @@ public abstract class MixinSkillsModReset {
                 Services.PLATFORM.applyResetRefundDelta(player, categoryId, plan.deltaToApply());
             }
 
-            sl$cleanupCategoryState(player, categoryId);
+            sl$cleanupCategoryState(player, categoryId, true);
         } finally {
             ResetRefundCoordinator.clearKey(key);
         }
@@ -147,13 +147,22 @@ public abstract class MixinSkillsModReset {
         }
         String cat = categoryId.toString();
         Constants.LOG.info("[SL] mixin erase TAIL: uuid={} cat={}", player.getUUID(), cat);
-        sl$cleanupCategoryState(player, cat);
+        sl$cleanupCategoryState(player, cat, false);
     }
 
     @Unique
-    private static void sl$cleanupCategoryState(ServerPlayer player, String categoryId) {
+    private static void sl$cleanupCategoryState(
+            ServerPlayer player,
+            String categoryId,
+            boolean keepRepeatable
+    ) {
         SkillRewardApplier.clearCategoryRewards(player, categoryId);
-        CustomLevelStateStore.clearCategory(player.getUUID(), categoryId);
+        if (keepRepeatable) {
+            // Repeatable は返金なし固定のため、リセットでも消費台帳を残す。
+            CustomLevelStateStore.clearCategoryKeepingRepeatable(player.getUUID(), categoryId);
+        } else {
+            CustomLevelStateStore.clearCategory(player.getUUID(), categoryId);
+        }
         Services.PLATFORM.syncCategoryFromServer(player, categoryId);
     }
 }

@@ -35,6 +35,7 @@ public record SyncCategoryLevelPayload(
             buf.writeVarInt(entry.level());
             buf.writeVarInt(entry.maxLevel());
             buf.writeVarInt(entry.spentPoints());
+            buf.writeBoolean(entry.repeatable());
         }
     }
 
@@ -50,7 +51,8 @@ public record SyncCategoryLevelPayload(
             int level = buf.readVarInt();
             int maxLevel = buf.readVarInt();
             int spent = buf.readVarInt();
-            skills.put(skillId, new ClientLevelSyncCache.SkillSyncEntry(level, maxLevel, spent));
+            boolean repeatable = buf.readBoolean();
+            skills.put(skillId, new ClientLevelSyncCache.SkillSyncEntry(level, maxLevel, spent, repeatable));
         }
         return new SyncCategoryLevelPayload(categoryId, totalPoints, spentPoints, pointsLeft, skills);
     }

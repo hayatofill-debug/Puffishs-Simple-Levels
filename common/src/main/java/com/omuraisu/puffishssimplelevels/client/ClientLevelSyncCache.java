@@ -10,8 +10,13 @@ public final class ClientLevelSyncCache {
     public record SkillSyncEntry(
             int level,
             int maxLevel,
-            int spentPoints
-    ) {}
+            int spentPoints,
+            boolean repeatable
+    ) {
+        public SkillSyncEntry(int level, int maxLevel, int spentPoints) {
+            this(level, maxLevel, spentPoints, false);
+        }
+    }
 
     public record CategorySyncSnapshot(
             int totalPoints,
@@ -89,9 +94,7 @@ public final class ClientLevelSyncCache {
         lastHoveredCategoryId = categoryId;
         lastHoveredSkillId = skillId;
         lastHoveredAtMs = System.currentTimeMillis();
-        Constants.LOG.info(
-                "[SL] hover set cat=" + categoryId + " skill=" + skillId
-        );
+        Constants.LOG.debug("[SL] hover set cat={} skill={}", categoryId, skillId);
     }
 
     public static void clearHoveredSkill() {

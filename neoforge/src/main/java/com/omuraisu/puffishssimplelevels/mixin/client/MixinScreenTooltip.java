@@ -54,14 +54,15 @@ public abstract class MixinScreenTooltip {
             return;
         }
 
-        boolean infinite = entry.maxLevel() <= 0;
+        boolean infinite = entry.maxLevel() <= 0 || entry.maxLevel() == Integer.MAX_VALUE;
 
-        if (!infinite && entry.maxLevel() <= 1) {
+        if (!entry.repeatable() && !infinite && entry.maxLevel() <= 1) {
             return;
         }
 
-        Component levelComponent =
-                LevelDisplayFormatter.formatTooltipLevel(
+        Component levelComponent = entry.repeatable()
+                ? LevelDisplayFormatter.formatTooltipUses(entry.level())
+                : LevelDisplayFormatter.formatTooltipLevel(
                         entry.level(),
                         entry.maxLevel(),
                         false,

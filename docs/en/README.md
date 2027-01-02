@@ -62,6 +62,7 @@ Add `metadata` to a skill definition in `definitions.json`:
 | `simplelevel` | boolean | Yes | Set to `true` to make the skill leveled. The strings `"true"`, `"simplelevel"`, and `"repeatable"` also work |
 | `max_level` | number / string | No | Maximum level. Defaults to the category default, or 1 if none is set. `"max"`, `"inf"`, or `"infinity"` makes it effectively unlimited |
 | `refund_mode` | string | No | `"FINITE"` (default) or `"INFINITY"`. See below |
+| `repeatable` | boolean | No | `true` makes the skill a Repeatable (consumable) node. See below |
 
 A skill without `simplelevel`, or with it set to `false`, is unlocked only once as usual.
 A `max_level` of 0 or less also makes it a normal skill.
@@ -87,12 +88,30 @@ Non-attribute rewards (such as giving items) are not level-scaled. Put those on 
 
 A leveled skill costs `cost` points every time you take a level (default 1).
 
-`refund_mode` decides whether the points spent count as spent points:
+`refund_mode` decides whether points are refunded on reset. Either way, each unlock costs `cost` points.
 
-- `FINITE` (default): Points spent on levels count as spent, and are refunded on reset.
-- `INFINITY`: Spent points do not count as spent. Meant for infinite sinks such as gacha-style or endlessly unlockable nodes that absorb leftover points.
+- `FINITE` (default): Points spent on levels are refunded on reset.
+- `INFINITY`: Points are not refunded on reset. Meant for infinite sinks that absorb leftover points.
 
 Writing `"INFINITE"` or `"FREE"` is also treated as `INFINITY`.
+
+## Repeatable
+
+Setting `"repeatable": true` in `metadata` makes the skill a Repeatable node. Each unlock runs its immediate rewards (such as commands), then the node automatically relocks so it can be bought again. The tooltip shows `Uses n/∞`.
+
+```json
+"metadata": {
+  "repeatable": true
+}
+```
+
+- Always paid and non-refundable. Points are never returned on reset, regardless of `refund_mode`.
+- Attribute rewards are not supported. Use one-time rewards such as commands or item grants. Attribute rewards log a warning and are removed on relock.
+- Per-skill only; it cannot be set as a category-wide default.
+- Place it at the end of a branch, since relocking breaks prerequisites for child nodes.
+- This feature is not yet verified by the author. Please check it yourself before use.
+
+Note that the existing `simplelevel: "repeatable"` is an alias for leveled skills and is not the same as Repeatable.
 
 ## Category-wide defaults
 
@@ -118,7 +137,7 @@ If you want players to move on partway through, adjust how the nodes are connect
 
 ## Reset
 
-Resetting through Puffish's Skills also resets levels, and points spent on `FINITE` skills are refunded.
+Resetting through Puffish's Skills also resets levels, and points spent on `FINITE` skills are refunded. Repeatable use counts and spent records remain after reset because they are non-refundable.
 
 ## Known issues
 
@@ -130,4 +149,4 @@ MIT License
 
 ---
 
-Last updated: 2026-12-31
+Last updated: 2027-01-03

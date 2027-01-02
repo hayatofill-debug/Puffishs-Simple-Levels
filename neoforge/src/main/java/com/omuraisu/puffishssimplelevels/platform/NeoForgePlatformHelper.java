@@ -110,6 +110,50 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
         NeoForgeRefundHooks.syncCategoryFromServer(serverPlayer, categoryId);
     }
 
+
+    @Override
+    public void scheduleRepeatableRelock(Object player, String categoryId, String skillId) {
+        if (!isSkillModLoaded() || !(player instanceof ServerPlayer serverPlayer)
+                || categoryId == null || skillId == null) {
+            return;
+        }
+        Identifier categoryLoc = Identifier.tryParse(categoryId);
+        if (categoryLoc == null) {
+            Constants.LOG.warn("Invalid categoryId for repeatable relock: {}", categoryId);
+            return;
+        }
+        @SuppressWarnings("resource")
+        var server = serverPlayer.level().getServer();
+        if (server == null) {
+            return;
+        }
+        // 解放処理と即時リワードの完了後に、そのノードだけを再ロックする。
+        server.execute(() -> {
+            try {
+                Object skillsMod = resolveSkillsModInstance();
+                if (skillsMod == null) {
+                    Constants.LOG.warn("Could not resolve SkillsMod instance for repeatable relock");
+                    return;
+                }
+                Method lockSkill = skillsMod.getClass().getMethod(
+                        "lockSkill",
+                        ServerPlayer.class,
+                        Identifier.class,
+                        String.class
+                );
+                lockSkill.invoke(skillsMod, serverPlayer, categoryLoc, skillId);
+                syncCategoryFromServer(serverPlayer, categoryId);
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                Constants.LOG.error(
+                        "Failed to relock repeatable skill: category={}, skill={}",
+                        categoryId,
+                        skillId,
+                        e
+                );
+            }
+        });
+    }
+
     private static Object resolveSkillsModInstance() throws ReflectiveOperationException {
         Class<?> clazz = Class.forName("net.puffish.skillsmod.SkillsMod");
         for (String methodName : new String[]{"getInstance", "instance"}) {
